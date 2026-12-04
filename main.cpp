@@ -1,30 +1,86 @@
-#include "BoardGame_Framework.h"
-#include "XO_Game.h"
-#include "Memory_Game.h"
 #include <iostream>
+#include "XO_Game.h"
+#include "Numerical Tic-Tac-Toe.h"
+#include "Memory_Game.h"
+#include "BoardGame_Framework.h"
+#include <memory>
+#include <limits>
+using namespace std;
 
-void play_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
+enum GameChoice {
+    XO_GAME = 1,
+    NUMERICAL_TIC_TAC_TOE = 2,
+    MEMORY_GAME = 3,
+    EXIT = 0
+};
+
+void play_xo(){
+    auto ui = make_shared<XOConsoleUI>();
+    auto board = make_shared<XOBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
 void play_memory() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<MemoryBoard>();
+    auto ui = make_shared<XOConsoleUI>();
+    auto board = make_shared<MemoryBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 
-    std::cout << "Real board:\n";
-    ui->display_board_matrix(board->get_board_matrix());}
+    cout << "Real board:\n";
+    ui->display_board_matrix(board->get_board_matrix());
+}
 
-    
+void play_numerical_tic_tac_toe() {
+    auto ui = make_shared<NumericalConsoleUI>();
+    auto board = make_shared<NumericalBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<int> game(board, players, ui);
+    game.run();
+}
 
 int main() {
-     play_memory();
-    return 0;
+    while (true) {
+        cout << "\n=====================================================\n";
+        cout << " Welcome to the Board Game Framework \n";
+        cout << "=====================================================\n";
+        cout << "1. Classic X-o\n";
+        cout << "2. Numerical Tic-Tac-Toe\n";
+        cout << "3. Memory Tic-Tac-Toe\n";
+        cout << "0. Exit\n"; 
+        cout << "Choose a game : ";
+
+        int choice;
+        if (!(cin >> choice)) {
+           cin.clear();
+           cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
+        
+        switch (choice) {
+            case XO_GAME:
+                play_xo();
+                break;
+
+            case NUMERICAL_TIC_TAC_TOE:
+                play_numerical_tic_tac_toe();
+                break;
+
+            case MEMORY_GAME:
+                play_memory();
+                break;
+
+            case EXIT:
+                cout << "Exiting the program.\n";
+                return 0;
+
+            default:
+                cout << "Invalid choice. Please select a valid option.\n";
+        }
+    }
 }
