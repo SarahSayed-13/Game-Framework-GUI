@@ -2,15 +2,18 @@
 #include "XO_Game.h"
 #include "Numerical Tic-Tac-Toe.h"
 #include "Memory_Game.h"
+#include "Infinity_Game.h"
 #include "BoardGame_Framework.h"
 #include <memory>
 #include <limits>
+#include <string>
 using namespace std;
 
 enum GameChoice {
     XO_GAME = 1,
     NUMERICAL_TIC_TAC_TOE = 2,
     MEMORY_GAME = 3,
+    Infinity_GAME = 4,
     EXIT = 0
 };
 
@@ -43,6 +46,15 @@ void play_numerical_tic_tac_toe() {
     bgf::GameEngine<int> game(board, players, ui);
     game.run();
 }
+void play_infinity_game() {
+
+auto ui = make_shared<InfinityUI>();
+auto board = make_shared<InfinityBoard>();
+auto players = ui->setup_players();
+
+bgf::GameEngine<char> engine(board, players, ui);
+engine.run();
+}
 
 int main() {
     while (true) {
@@ -52,6 +64,7 @@ int main() {
         cout << "1. Classic X-o\n";
         cout << "2. Numerical Tic-Tac-Toe\n";
         cout << "3. Memory Tic-Tac-Toe\n";
+        cout << "4. Infinity Tic-Tac-Toe\n";
         cout << "0. Exit\n"; 
         cout << "Choose a game : ";
 
@@ -73,6 +86,10 @@ int main() {
 
             case MEMORY_GAME:
                 play_memory();
+                break;
+
+            case Infinity_GAME:
+                play_infinity_game();
                 break;
 
             case EXIT:
