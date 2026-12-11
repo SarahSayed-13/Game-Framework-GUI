@@ -13,5 +13,15 @@ add_executable(GameGUI WIN32
     PyramidTicTacToe.cpp
     TicTacToe.cpp
     Infinity_Game.cpp
+    5x5Tic-Tac-Toe.cpp
+    WordTic-Tac-Toe.cpp
+    Memory_Game.cpp
+    XO_Game.cpp
+    BoardGame_Framework.h
+    WordTic-Tac-Toe.h
+    Memory_Game.h
+    5x5Tic-Tac-Toe.h
+    XO_Game.h
 )
 target_link_libraries(GameGUI PRIVATE Qt6::Widgets)
+configure_file(dic.txt ${CMAKE_CURRENT_BINARY_DIR}/dic.txt COPYONLY)

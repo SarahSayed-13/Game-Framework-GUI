@@ -6,11 +6,10 @@
 // ==================== XOBoard ====================
 
 XOBoard::XOBoard()
-    : bgf::Board<char>(3, 3, BLANK)
-{}
+    : bgf::Board<char>(3, 3, BLANK) {
+}
 
-bool XOBoard::update_board(const bgf::Move<char> &move)
-{
+bool XOBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
     char sym = move.get_symbol();
@@ -24,8 +23,7 @@ bool XOBoard::update_board(const bgf::Move<char> &move)
     return true;
 }
 
-bool XOBoard::undo_move(const bgf::Move<char> &move)
-{
+bool XOBoard::undo_move(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
 
@@ -38,33 +36,29 @@ bool XOBoard::undo_move(const bgf::Move<char> &move)
     return true;
 }
 
-bool XOBoard::is_win(const bgf::Player<char> &player) const
-{
+bool XOBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
     for (int i = 0; i < 3; ++i) {
-        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s)
-            || (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
+        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
+            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
             return true;
         }
     }
 
-    return (board[0][0] == s && board[1][1] == s && board[2][2] == s)
-           || (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
+           (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
 
-bool XOBoard::is_draw(const bgf::Player<char> &player) const
-{
+bool XOBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_win(player);
 }
 
-std::unique_ptr<bgf::Board<char>> XOBoard::clone() const
-{
+std::unique_ptr<bgf::Board<char>> XOBoard::clone() const {
     return std::make_unique<XOBoard>(*this);
 }
 
-std::vector<bgf::Move<char>> XOBoard::get_valid_moves(char symbol) const
-{
+std::vector<bgf::Move<char>> XOBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
     moves.reserve(9 - n_moves);
 
@@ -81,37 +75,33 @@ std::vector<bgf::Move<char>> XOBoard::get_valid_moves(char symbol) const
 // ==================== XOMinimaxPlayer ====================
 
 XOMinimaxPlayer::XOMinimaxPlayer(std::string name, char symbol)
-    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI)
-{}
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
 
-char XOMinimaxPlayer::opponent_symbol() const
-{
+char XOMinimaxPlayer::opponent_symbol() const {
     return (this->symbol == 'X') ? 'O' : 'X';
 }
 
-int XOMinimaxPlayer::minimax(bgf::Board<char> &sim_board, int depth, bool is_maximizing) const
-{
+int XOMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
     bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
     bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
 
-    if (sim_board.is_win(self_probe))
-        return 10 - depth;
-    if (sim_board.is_win(opp_probe))
-        return depth - 10;
-    if (sim_board.is_draw(self_probe))
-        return 0;
+    if (sim_board.is_win(self_probe)) return 10 - depth;
+    if (sim_board.is_win(opp_probe)) return depth - 10;
+    if (sim_board.is_draw(self_probe)) return 0;
 
     if (is_maximizing) {
         int best_score = std::numeric_limits<int>::min();
-        for (const auto &move : sim_board.get_valid_moves(this->symbol)) {
+        for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
             sim_board.update_board(move);
             best_score = std::max(best_score, minimax(sim_board, depth + 1, false));
             sim_board.undo_move(move);
         }
         return best_score;
-    } else {
+    }
+    else {
         int best_score = std::numeric_limits<int>::max();
-        for (const auto &move : sim_board.get_valid_moves(opponent_symbol())) {
+        for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
             sim_board.update_board(move);
             best_score = std::min(best_score, minimax(sim_board, depth + 1, true));
             sim_board.undo_move(move);
@@ -120,24 +110,20 @@ int XOMinimaxPlayer::minimax(bgf::Board<char> &sim_board, int depth, bool is_max
     }
 }
 
-std::optional<bgf::Move<char>> XOMinimaxPlayer::choose_move()
-{
-    const bgf::Board<char> *board = this->get_board_ptr();
-    if (!board)
-        return std::nullopt;
+std::optional<bgf::Move<char>> XOMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
 
     std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
-    if (!sim_board)
-        return std::nullopt;
+    if (!sim_board) return std::nullopt;
 
     std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
-    if (candidates.empty())
-        return std::nullopt;
+    if (candidates.empty()) return std::nullopt;
 
     int best_score = std::numeric_limits<int>::min();
     std::optional<bgf::Move<char>> best_move = std::nullopt;
 
-    for (const auto &move : candidates) {
+    for (const auto& move : candidates) {
         sim_board->update_board(move);
         int score = minimax(*sim_board, 0, false);
         sim_board->undo_move(move);
@@ -154,13 +140,11 @@ std::optional<bgf::Move<char>> XOMinimaxPlayer::choose_move()
 // ==================== XOConsoleUI ====================
 
 XOConsoleUI::XOConsoleUI()
-    : bgf::ConsoleUI<char>(3)
-{}
+    : bgf::ConsoleUI<char>(3) {
+}
 
-std::array<std::shared_ptr<bgf::Player<char>>, 2> XOConsoleUI::setup_players()
-{
-    auto create_player = [this](const std::string &label,
-                                char symbol) -> std::shared_ptr<bgf::Player<char>> {
+std::array<std::shared_ptr<bgf::Player<char>>, 2> XOConsoleUI::setup_players() {
+    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
         std::string name = prompt_player_name(label);
         bgf::PlayerType type = prompt_player_type(label);
 
@@ -175,14 +159,16 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> XOConsoleUI::setup_players()
         }
     };
 
-    return {create_player("Player X", 'X'), create_player("Player O", 'O')};
+    return {
+        create_player("Player X", 'X'),
+        create_player("Player O", 'O')
+    };
 }
 
-std::optional<bgf::Move<char>> XOConsoleUI::get_human_move(const bgf::Player<char> &player)
-{
+std::optional<bgf::Move<char>> XOConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
-    std::cout << "\n"
-              << player.get_name() << " (" << player.get_symbol() << "), enter x and y (0 to 2): ";
+    std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
+              << "), enter x and y (0 to 2): ";
 
     while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
         std::cin.clear();

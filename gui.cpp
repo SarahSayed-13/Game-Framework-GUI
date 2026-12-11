@@ -9,6 +9,9 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+#include <QInputDialog> // NEW
+#include <QLineEdit>    // NEW
+
 #include <functional>
 
 #include "Infinity_Game.h"
@@ -17,11 +20,28 @@
 #include "PyramidTicTacToe.h"
 #include "TicTacToe.h"
 
-enum GameKind { NUMERICAL, PYRAMID, FOUR, INFINITE_XO };
-const char* TITLES[] = {"Numerical Tic-Tac-Toe", "Pyramid Tic-Tac-Toe", "4x4 Tic-Tac-Toe", "Infinity Tic-Tac-Toe"};
+// NEW: headers of the 4 new games
+// (If a header name is different in your folder, change it here only)
+#include "5x5Tic-Tac-Toe.h"
+#include "Memory_Game.h"
+#include "WordTic-Tac-Toe.h"
+#include "XO_Game.h"
+
+// NEW: added FIVE, WORD, XO, MEMORY at the end (the first four keep their order)
+enum GameKind { NUMERICAL, PYRAMID, FOUR, INFINITE_XO, FIVE, WORD, XO, MEMORY };
+const char *TITLES[] = {"Numerical Tic-Tac-Toe",
+                        "Pyramid Tic-Tac-Toe",
+                        "4x4 Tic-Tac-Toe",
+                        "Infinity Tic-Tac-Toe",
+                        "5x5 Tic-Tac-Toe", // NEW
+                        "Word Tic-Tac-Toe", // NEW
+                        "XO Game",          // NEW
+                        "Memory XO"};       // NEW
+const int GAME_COUNT = 8;                   // NEW
 
 // The icons are drawn in code, so no image files are needed
-QIcon makeIcon(int kind) {
+QIcon makeIcon(int kind)
+{
     QPixmap pix(64, 64);
     pix.fill(Qt::transparent);
     QPainter p(&pix);
@@ -34,34 +54,51 @@ QIcon makeIcon(int kind) {
 
     if (kind == PYRAMID) {
         p.drawRect(28, 18, 8, 8);
-        for (int i = 0; i < 3; i++) p.drawRect(20 + 8 * i, 28, 8, 8);
-        for (int i = 0; i < 5; i++) p.drawRect(12 + 8 * i, 38, 8, 8);
+        for (int i = 0; i < 3; i++)
+            p.drawRect(20 + 8 * i, 28, 8, 8);
+        for (int i = 0; i < 5; i++)
+            p.drawRect(12 + 8 * i, 38, 8, 8);
     } else if (kind == FOUR) {
         for (int i = 0; i <= 4; i++) {
             p.drawLine(14, 14 + 9 * i, 50, 14 + 9 * i);
             p.drawLine(14 + 9 * i, 14, 14 + 9 * i, 50);
         }
+    } else if (kind == FIVE) { // NEW: 5x5 grid icon
+        for (int i = 0; i <= 5; i++) {
+            p.drawLine(14, 14 + 7 * i, 49, 14 + 7 * i);
+            p.drawLine(14 + 7 * i, 14, 14 + 7 * i, 49);
+        }
+    } else if (kind == WORD || kind == XO || kind == MEMORY) { // NEW: text icons
+        QString label = kind == WORD ? "Aa" : (kind == XO ? "XO" : "?");
+        QFont f = p.font();
+        f.setBold(true);
+        f.setPixelSize(kind == MEMORY ? 40 : 26);
+        p.setFont(f);
+        p.drawText(pix.rect(), Qt::AlignCenter, label);
     } else {
         QFont f = p.font();
         f.setBold(true);
         f.setPixelSize(kind == NUMERICAL ? 30 : 46);
         p.setFont(f);
-        p.drawText(pix.rect(), Qt::AlignCenter, kind == NUMERICAL ? QString("15") : QString(QChar(0x221E)));
+        p.drawText(pix.rect(),
+                   Qt::AlignCenter,
+                   kind == NUMERICAL ? QString("15") : QString(QChar(0x221E)));
     }
     return QIcon(pix);
 }
 
-class MainWindow : public QWidget {
-    QStackedWidget* pages = new QStackedWidget;
-    QCheckBox* vsComputer = new QCheckBox("Play against AI");
-    QLabel* title = new QLabel;
-    QLabel* status = new QLabel;
-    QGridLayout* grid = new QGridLayout;
-    QHBoxLayout* numbers = new QHBoxLayout;
-    std::vector<QPushButton*> cells, digits;
+class MainWindow : public QWidget
+{
+    QStackedWidget *pages = new QStackedWidget;
+    QCheckBox *vsComputer = new QCheckBox("Play against AI");
+    QLabel *title = new QLabel;
+    QLabel *status = new QLabel;
+    QGridLayout *grid = new QGridLayout;
+    QHBoxLayout *numbers = new QHBoxLayout;
+    std::vector<QPushButton *> cells, digits;
 
     GameKind kind = NUMERICAL;
-    // Numerical uses int, the other three games use char
+    // Numerical uses int, the other games use char
     std::shared_ptr<bgf::Board<int>> numBoard;
     std::shared_ptr<bgf::Board<char>> charBoard;
     std::unique_ptr<bgf::GameEngine<int>> numEngine;
@@ -69,21 +106,23 @@ class MainWindow : public QWidget {
 
     int chosenDigit = 0;
     int fromRow = -1, fromCol = -1;
-    int gameId = 0;          // cancels a pending computer move when a game restarts
+    int gameId = 0; // cancels a pending computer move when a game restarts
     bool thinking = false;
     bool noMoves = false;
 
 public:
-    MainWindow() {
+    MainWindow()
+    {
         setWindowTitle("Board Games");
-        resize(620, 720);
+        resize(620, 820); // NEW: was 720, taller to fit 8 buttons
         (new QVBoxLayout(this))->addWidget(pages);
         pages->addWidget(makeMenu());
         pages->addWidget(makeGamePage());
     }
 
 private:
-    QWidget* makeMenu() {
+    QWidget *makeMenu()
+    {
         auto page = new QWidget;
         auto layout = new QVBoxLayout(page);
         auto header = new QLabel("Board Games");
@@ -91,11 +130,11 @@ private:
         header->setAlignment(Qt::AlignCenter);
         layout->addStretch();
         layout->addWidget(header);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < GAME_COUNT; i++) { // NEW: was i < 4
             auto button = new QPushButton(QString("  ") + TITLES[i]);
             button->setIcon(makeIcon(i));
-            button->setIconSize(QSize(48, 48));
-            button->setMinimumHeight(72);
+            button->setIconSize(QSize(44, 44)); // NEW: was 48
+            button->setMinimumHeight(58);       // NEW: was 72
             connect(button, &QPushButton::clicked, this, [this, i] { startGame(GameKind(i)); });
             layout->addWidget(button);
         }
@@ -104,7 +143,8 @@ private:
         return page;
     }
 
-    QWidget* makeGamePage() {
+    QWidget *makeGamePage()
+    {
         auto page = new QWidget;
         auto layout = new QVBoxLayout(page);
         title->setObjectName("header");
@@ -112,7 +152,10 @@ private:
         status->setAlignment(Qt::AlignCenter);
         auto back = new QPushButton("Menu");
         auto again = new QPushButton("New game");
-        connect(back, &QPushButton::clicked, this, [this] { gameId++; pages->setCurrentIndex(0); });
+        connect(back, &QPushButton::clicked, this, [this] {
+            gameId++;
+            pages->setCurrentIndex(0);
+        });
         connect(again, &QPushButton::clicked, this, [this] { startGame(kind); });
         auto bottom = new QHBoxLayout;
         bottom->addWidget(back);
@@ -128,9 +171,10 @@ private:
         return page;
     }
 
-    template <typename T>
-    std::array<std::shared_ptr<bgf::Player<T>>, 2> makePlayers(T first, T second,
-                                                               std::shared_ptr<bgf::Player<T>> computer) {
+    template<typename T>
+    std::array<std::shared_ptr<bgf::Player<T>>, 2> makePlayers(
+        T first, T second, std::shared_ptr<bgf::Player<T>> computer)
+    {
         auto p1 = std::make_shared<bgf::Player<T>>("Player 1", first, bgf::PlayerType::HUMAN);
         std::shared_ptr<bgf::Player<T>> p2 = computer;
         if (!vsComputer->isChecked())
@@ -138,7 +182,8 @@ private:
         return {p1, p2};
     }
 
-    void startGame(GameKind k) {
+    void startGame(GameKind k)
+    {
         kind = k;
         gameId++;
         chosenDigit = 0;
@@ -161,16 +206,34 @@ private:
             } else if (k == FOUR) {
                 charBoard = std::make_shared<Tic_Tac_ToeBoard>();
                 computer = std::make_shared<Tic_Tac_ToeMinimaxPlayer>("AI", 'O');
-            } else {
+            } else if (k == INFINITE_XO) { // NEW: was a plain else
                 charBoard = std::make_shared<InfinityBoard>();
                 computer = std::make_shared<bgf::RandomPlayer<char>>("AI", 'O');
-            }
-            auto players = makePlayers<char>('X', 'O', computer);
+            } else if (k == FIVE) { // NEW from here
+                charBoard = std::make_shared<Tic_Tac_Toe>();
+                computer = std::make_shared<Tic_Tac_Toe_AI>("AI", 'O');
+            } else if (k == WORD) {
+                charBoard = std::make_shared<Word_Tic_Tac_Toe>();
+                computer = std::make_shared<Word_Tic_Tac_Toe_AI>("AI");
+            } else if (k == XO) {
+                charBoard = std::make_shared<XOBoard>();
+                computer = std::make_shared<XOMinimaxPlayer>("AI", 'O');
+            } else { // MEMORY
+                charBoard = std::make_shared<MemoryBoard>();
+                computer = std::make_shared<bgf::RandomPlayer<char>>("AI", 'O');
+            } // NEW until here
+
+            // NEW: Word Tic-Tac-Toe players have no fixed symbol (they type a letter)
+            char s1 = (k == WORD) ? ' ' : 'X';
+            char s2 = (k == WORD) ? ' ' : 'O';
+            auto players = makePlayers<char>(s1, s2, computer);
             charEngine = std::make_unique<bgf::GameEngine<char>>(charBoard, players);
         }
 
-        for (auto* w : cells) delete w;
-        for (auto* w : digits) delete w;
+        for (auto *w : cells)
+            delete w;
+        for (auto *w : digits)
+            delete w;
         cells.clear();
         digits.clear();
 
@@ -183,7 +246,8 @@ private:
                 cell->setFixedSize(95, 95);
                 cells.push_back(cell);
                 grid->addWidget(cell, r, c);
-                if (charBoard && charBoard->get_cell(r, c) == '#') cell->hide();
+                if (charBoard && charBoard->get_cell(r, c) == '#')
+                    cell->hide();
                 connect(cell, &QPushButton::clicked, this, [this, r, c] { cellClicked(r, c); });
             }
         grid->setAlignment(Qt::AlignCenter);
@@ -194,7 +258,10 @@ private:
                 button->setCheckable(true);
                 digits.push_back(button);
                 numbers->addWidget(button);
-                connect(button, &QPushButton::clicked, this, [this, d] { chosenDigit = d; refresh(); });
+                connect(button, &QPushButton::clicked, this, [this, d] {
+                    chosenDigit = d;
+                    refresh();
+                });
             }
 
         title->setText(TITLES[k]);
@@ -202,59 +269,93 @@ private:
         refresh();
     }
 
-    bool running() const {
+    bool running() const
+    {
         auto s = numEngine ? numEngine->get_status() : charEngine->get_status();
         return s == bgf::GameStatus::IN_PROGRESS;
     }
-    bool computerTurn() const {
+    bool computerTurn() const
+    {
         auto type = numEngine ? numEngine->get_current_player().get_type()
                               : charEngine->get_current_player().get_type();
         return type != bgf::PlayerType::HUMAN;
     }
 
-    void cellClicked(int r, int c) {
-        if (!running() || thinking || computerTurn()) return;
+    void cellClicked(int r, int c)
+    {
+        if (!running() || thinking || computerTurn())
+            return;
         bool moved = false;
 
         if (kind == NUMERICAL) {
-            if (chosenDigit) moved = numEngine->submit_move(bgf::Move<int>(r, c, chosenDigit));
-            if (moved) chosenDigit = 0;
+            if (chosenDigit)
+                moved = numEngine->submit_move(bgf::Move<int>(r, c, chosenDigit));
+            if (moved)
+                chosenDigit = 0;
+        } else if (kind == WORD) { // NEW: Word Tic-Tac-Toe asks for a letter
+            if (charBoard->get_cell(r, c) != ' ')
+                return;
+            bool ok = false;
+            QString s = QInputDialog::getText(this,
+                                              "Word Tic-Tac-Toe",
+                                              "Enter a letter (A-Z):",
+                                              QLineEdit::Normal,
+                                              "",
+                                              &ok)
+                            .trimmed()
+                            .toUpper();
+            if (ok && s.size() == 1 && s[0] >= 'A' && s[0] <= 'Z')
+                moved = charEngine->submit_move(bgf::Move<char>(r, c, s[0].toLatin1()));
         } else {
             char me = charEngine->get_current_player().get_symbol();
             if (kind != FOUR) {
                 moved = charEngine->submit_move(bgf::Move<char>(r, c, me));
-            } else if (charBoard->get_cell(r, c) == me) {      // pick a token
+            } else if (charBoard->get_cell(r, c) == me) { // pick a token
                 fromRow = r;
                 fromCol = c;
-            } else if (fromRow >= 0) {                         // then pick where it goes
+            } else if (fromRow >= 0) { // then pick where it goes
                 moved = charEngine->submit_move(bgf::Move<char>(r, c, me, fromRow, fromCol));
-                if (moved) fromRow = fromCol = -1;
+                if (moved)
+                    fromRow = fromCol = -1;
             }
         }
 
         thinking = moved && running() && computerTurn();
         refresh();
-        if (!thinking) return;
+        if (!thinking)
+            return;
 
         int id = gameId;
         QTimer::singleShot(400, this, [this, id] {
-            if (id != gameId) return;
+            if (id != gameId)
+                return;
             noMoves = !(numEngine ? numEngine->step_ai() : charEngine->step_ai());
             thinking = false;
             refresh();
         });
     }
 
-    void refresh() {
+    void refresh()
+    {
+        // NEW: Memory XO hides the marks while the game is running
+        std::vector<std::vector<char>> shown;
+        if (charBoard)
+            shown = (kind == MEMORY && running()) ? charBoard->get_display_matrix()
+                                                  : charBoard->get_board_matrix();
+
         for (int i = 0; i < int(cells.size()); i++) {
             int cols = numBoard ? numBoard->get_columns() : charBoard->get_columns();
             int r = i / cols, c = i % cols;
             QString text;
             if (numBoard) {
-                if (numBoard->get_cell(r, c) != 0) text = QString::number(numBoard->get_cell(r, c));
+                if (numBoard->get_cell(r, c) != 0)
+                    text = QString::number(numBoard->get_cell(r, c));
             } else {
-                char v = charBoard->get_cell(r, c);
-                if (v != ' ' && v != '#') text = QString(QChar(v));
+                char v = shown[r][c]; // NEW: was charBoard->get_cell(r, c)
+                if (kind == MEMORY && v == '#') // NEW: hidden mark in Memory XO
+                    text = "?";
+                else if (v != ' ' && v != '#')
+                    text = QString(QChar(v));
             }
             cells[i]->setText(text);
             bool picked = r == fromRow && c == fromCol;
@@ -264,10 +365,12 @@ private:
         for (int i = 0; i < int(digits.size()); i++) {
             int d = i + 1;
             bool used = false;
-            for (const auto& row : numBoard->get_board_matrix())
+            for (const auto &row : numBoard->get_board_matrix())
                 for (int v : row)
-                    if (v == d) used = true;
-            digits[i]->setEnabled(!used && d % 2 == numEngine->get_current_player().get_symbol() % 2);
+                    if (v == d)
+                        used = true;
+            digits[i]->setEnabled(!used
+                                  && d % 2 == numEngine->get_current_player().get_symbol() % 2);
             digits[i]->setChecked(d == chosenDigit);
         }
 
@@ -282,14 +385,15 @@ private:
         else if (thinking)
             text = "AI is thinking...";
         else if (numEngine)
-            text += numEngine->get_current_player().get_symbol() == 1 ? " (odd numbers)" : " (even numbers)";
-        else
+            text += numEngine->get_current_player().get_symbol() == 1 ? " (odd numbers)"
+                                                                      : " (even numbers)";
+        else if (kind != WORD) // NEW: Word has no fixed symbol
             text += QString(" (") + QChar(charEngine->get_current_player().get_symbol()) + ")";
         status->setText(text);
     }
 };
 
-const char* STYLE = R"(
+const char *STYLE = R"(
     QWidget { background: #000000; color: #d4af37; font-size: 18px; }
     QLabel#header { font-size: 32px; font-weight: bold; padding: 12px; }
     QPushButton {
@@ -306,7 +410,8 @@ const char* STYLE = R"(
 )";
 
 #ifndef GUI_TEST
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[])
+{
     QApplication app(argc, argv);
     app.setStyleSheet(STYLE);
     MainWindow window;
