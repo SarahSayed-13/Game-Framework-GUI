@@ -1,3 +1,3 @@
-C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/GameGUI.dir
-C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/edit_cache.dir
-C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/rebuild_cache.dir
+C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/GameGUI.dir
+C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/edit_cache.dir
+C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/rebuild_cache.dir

@@ -3,7 +3,11 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPaintEvent>
+#include <QPainterPath>
 #include <QPainter>
+#include <QStyle>
+#include <QStyleOptionButton>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QTimer>
@@ -31,8 +35,13 @@
 #include "Diamond_Game.h"
 #include "Misere_Game.h"
 
+// SUS and Four In A Row
+#include "SUS_Game.h"
+#include "FourInRow.h"
+
 // NEW: added FIVE, WORD, XO, MEMORY at the end (the first four keep their order)
-enum GameKind { NUMERICAL, PYRAMID, FOUR, INFINITE_XO, FIVE, WORD, XO, MEMORY, DIAMOND, MISERE };
+enum GameKind { NUMERICAL, PYRAMID, FOUR, INFINITE_XO, FIVE, WORD, XO, MEMORY, DIAMOND, MISERE,
+                SUS_G, FOUR_IN_ROW };
 const char *TITLES[] = {"Numerical Tic-Tac-Toe",
                         "Pyramid Tic-Tac-Toe",
                         "4x4 Tic-Tac-Toe",
@@ -42,8 +51,10 @@ const char *TITLES[] = {"Numerical Tic-Tac-Toe",
                         "XO Game",          // NEW
                         "Memory XO",        // NEW
                         "Diamond Tic-Tac-Toe",
-                        "Misere Tic-Tac-Toe"};
-const int GAME_COUNT = 10;
+                        "Misere Tic-Tac-Toe",
+                        "SUS Game",
+                        "Four In A Row"};
+const int GAME_COUNT = 12;
 
 // The icons are drawn in code, so no image files are needed
 QIcon makeIcon(int kind)
@@ -93,6 +104,16 @@ QIcon makeIcon(int kind)
         p.setFont(f);
         p.drawText(pix.rect(), Qt::AlignCenter, "XO");
         p.drawLine(14, 50, 50, 14);
+    } else if (kind == SUS_G) {
+        QFont f = p.font();
+        f.setBold(true);
+        f.setPixelSize(24);
+        p.setFont(f);
+        p.drawText(pix.rect(), Qt::AlignCenter, "SUS");
+    } else if (kind == FOUR_IN_ROW) {
+        for (int r = 0; r < 4; r++)
+            for (int c = 0; c < 5; c++)
+                p.drawEllipse(12 + 8 * c, 16 + 8 * r, 7, 7);
     } else {
         QFont f = p.font();
         f.setBold(true);
@@ -105,10 +126,42 @@ QIcon makeIcon(int kind)
     return QIcon(pix);
 }
 
+// Check box that draws a black tick inside the box when it is checked
+class TickCheckBox : public QCheckBox
+{
+public:
+    using QCheckBox::QCheckBox;
+
+protected:
+    void paintEvent(QPaintEvent *e) override
+    {
+        QCheckBox::paintEvent(e);
+        if (!isChecked())
+            return;
+
+        QStyleOptionButton opt;
+        initStyleOption(&opt);
+        QRectF r = style()->subElementRect(QStyle::SE_CheckBoxIndicator, &opt, this);
+
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        QPen pen(QColor("#000000"), 3);
+        pen.setCapStyle(Qt::RoundCap);
+        pen.setJoinStyle(Qt::RoundJoin);
+        p.setPen(pen);
+
+        QPainterPath tick;
+        tick.moveTo(r.left() + r.width() * 0.22, r.top() + r.height() * 0.55);
+        tick.lineTo(r.left() + r.width() * 0.42, r.top() + r.height() * 0.76);
+        tick.lineTo(r.left() + r.width() * 0.80, r.top() + r.height() * 0.28);
+        p.drawPath(tick);
+    }
+};
+
 class MainWindow : public QWidget
 {
     QStackedWidget *pages = new QStackedWidget;
-    QCheckBox *vsComputer = new QCheckBox("Play against AI");
+    TickCheckBox *vsComputer = new TickCheckBox("Play against AI");
     QLabel *title = new QLabel;
     QLabel *status = new QLabel;
     QGridLayout *grid = new QGridLayout;
@@ -132,10 +185,63 @@ public:
     MainWindow()
     {
         setWindowTitle("Board Games");
-        resize(620, 820); // NEW: was 720, taller to fit 8 buttons
+        resize(620, 900); // taller to fit 12 buttons
         (new QVBoxLayout(this))->addWidget(pages);
         pages->addWidget(makeMenu());
         pages->addWidget(makeGamePage());
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+
+        // bright pearl base, almost white with a hint of warm cream
+        QLinearGradient base(0, 0, 0, height());
+        base.setColorAt(0.0, QColor("#ffffff"));
+        base.setColorAt(0.6, QColor("#fffaf0"));
+        base.setColorAt(1.0, QColor("#fdf1cf"));
+        p.fillRect(rect(), base);
+
+        // very faint golden diamond lattice
+        p.setPen(QPen(QColor(212, 175, 55, 28), 1));
+        const int step = 44;
+        for (int x = -height(); x < width(); x += step) {
+            p.drawLine(x, 0, x + height(), height());
+            p.drawLine(x + height(), 0, x, height());
+        }
+
+        // soft golden glows in two opposite corners
+        QRadialGradient g1(0, 0, width() * 0.8);
+        g1.setColorAt(0.0, QColor(255, 210, 80, 120));
+        g1.setColorAt(1.0, QColor(255, 210, 80, 0));
+        p.fillRect(rect(), g1);
+
+        QRadialGradient g2(width(), height(), width() * 0.8);
+        g2.setColorAt(0.0, QColor(255, 210, 80, 120));
+        g2.setColorAt(1.0, QColor(255, 210, 80, 0));
+        p.fillRect(rect(), g2);
+
+        // double golden frame
+        p.setBrush(Qt::NoBrush);
+        p.setPen(QPen(QColor("#c9a227"), 2));
+        p.drawRoundedRect(rect().adjusted(8, 8, -8, -8), 14, 14);
+        p.setPen(QPen(QColor(201, 162, 39, 110), 1));
+        p.drawRoundedRect(rect().adjusted(14, 14, -14, -14), 10, 10);
+
+        // small golden diamonds on the frame corners
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor("#c9a227"));
+        const QPointF corners[4] = {QPointF(8, 8), QPointF(width() - 8, 8),
+                                    QPointF(8, height() - 8),
+                                    QPointF(width() - 8, height() - 8)};
+        for (const QPointF &c : corners) {
+            QPolygonF d;
+            d << QPointF(c.x(), c.y() - 7) << QPointF(c.x() + 7, c.y())
+              << QPointF(c.x(), c.y() + 7) << QPointF(c.x() - 7, c.y());
+            p.drawPolygon(d);
+        }
     }
 
 private:
@@ -148,11 +254,11 @@ private:
         header->setAlignment(Qt::AlignCenter);
         layout->addStretch();
         layout->addWidget(header);
-        for (int i = 0; i < GAME_COUNT; i++) { // NEW: was i < 4
+        for (int i = 0; i < GAME_COUNT; i++) {
             auto button = new QPushButton(QString("  ") + TITLES[i]);
             button->setIcon(makeIcon(i));
-            button->setIconSize(QSize(44, 44)); // NEW: was 48
-            button->setMinimumHeight(58);       // NEW: was 72
+            button->setIconSize(QSize(44, 44));
+            button->setMinimumHeight(52);
             connect(button, &QPushButton::clicked, this, [this, i] { startGame(GameKind(i)); });
             layout->addWidget(button);
         }
@@ -224,10 +330,10 @@ private:
             } else if (k == FOUR) {
                 charBoard = std::make_shared<Tic_Tac_ToeBoard>();
                 computer = std::make_shared<Tic_Tac_ToeMinimaxPlayer>("AI", 'O');
-            } else if (k == INFINITE_XO) { // NEW: was a plain else
+            } else if (k == INFINITE_XO) {
                 charBoard = std::make_shared<InfinityBoard>();
                 computer = std::make_shared<bgf::RandomPlayer<char>>("AI", 'O');
-            } else if (k == FIVE) { // NEW from here
+            } else if (k == FIVE) {
                 charBoard = std::make_shared<Tic_Tac_Toe>();
                 computer = std::make_shared<Tic_Tac_Toe_AI>("AI", 'O');
             } else if (k == WORD) {
@@ -242,14 +348,23 @@ private:
             } else if (k == MISERE) {
                 charBoard = std::make_shared<MisereBoard>();
                 computer = std::make_shared<MisereMinimaxPlayer>("AI", 'O');
+            } else if (k == SUS_G) {
+                charBoard = std::make_shared<SUSBoard>();
+                computer = std::make_shared<SUSSmartPlayer>("AI", 'U');
+            } else if (k == FOUR_IN_ROW) {
+                charBoard = std::make_shared<FourInARowBoard>();
+                computer = std::make_shared<FourInARowSmartPlayer>("AI", 'O');
             } else { // MEMORY
                 charBoard = std::make_shared<MemoryBoard>();
                 computer = std::make_shared<bgf::RandomPlayer<char>>("AI", 'O');
-            } // NEW until here
+            }
 
-            // NEW: Word Tic-Tac-Toe players have no fixed symbol (they type a letter)
-            char s1 = (k == WORD) ? ' ' : 'X';
-            char s2 = (k == WORD) ? ' ' : 'O';
+            // Word Tic-Tac-Toe players have no fixed symbol (they type a letter)
+            // SUS players have fixed letters S and U
+            char s1 = 'X';
+            char s2 = 'O';
+            if (k == WORD) { s1 = ' '; s2 = ' '; }
+            if (k == SUS_G) { s1 = 'S'; s2 = 'U'; }
             auto players = makePlayers<char>(s1, s2, computer);
             charEngine = std::make_unique<bgf::GameEngine<char>>(charBoard, players);
         }
@@ -267,7 +382,7 @@ private:
             for (int c = 0; c < cols; c++) {
                 auto cell = new QPushButton;
                 cell->setObjectName("cell");
-                int size = (k == DIAMOND) ? 70 : 95; // 7x7 needs smaller cells
+                int size = (k == DIAMOND || k == FOUR_IN_ROW) ? 70 : 95; // 7 columns need smaller cells
                 cell->setFixedSize(size, size);
                 cells.push_back(cell);
                 grid->addWidget(cell, r, c);
@@ -320,7 +435,7 @@ private:
                 moved = numEngine->submit_move(bgf::Move<int>(r, c, chosenDigit));
             if (moved)
                 chosenDigit = 0;
-        } else if (kind == WORD) { // NEW: Word Tic-Tac-Toe asks for a letter
+        } else if (kind == WORD) { // Word Tic-Tac-Toe asks for a letter
             if (charBoard->get_cell(r, c) != ' ')
                 return;
             bool ok = false;
@@ -334,6 +449,9 @@ private:
                             .toUpper();
             if (ok && s.size() == 1 && s[0] >= 'A' && s[0] <= 'Z')
                 moved = charEngine->submit_move(bgf::Move<char>(r, c, s[0].toLatin1()));
+        } else if (kind == FOUR_IN_ROW) { // only the column matters (x = 0)
+            char me = charEngine->get_current_player().get_symbol();
+            moved = charEngine->submit_move(bgf::Move<char>(0, c, me));
         } else {
             char me = charEngine->get_current_player().get_symbol();
             if (kind != FOUR) {
@@ -365,7 +483,7 @@ private:
 
     void refresh()
     {
-        // NEW: Memory XO hides the marks while the game is running
+        // Memory XO hides the marks while the game is running
         std::vector<std::vector<char>> shown;
         if (charBoard)
             shown = (kind == MEMORY && running()) ? charBoard->get_display_matrix()
@@ -379,15 +497,15 @@ private:
                 if (numBoard->get_cell(r, c) != 0)
                     text = QString::number(numBoard->get_cell(r, c));
             } else {
-                char v = shown[r][c]; // NEW: was charBoard->get_cell(r, c)
-                if (kind == MEMORY && v == '#') // NEW: hidden mark in Memory XO
+                char v = shown[r][c];
+                if (kind == MEMORY && v == '#') // hidden mark in Memory XO
                     text = "?";
                 else if (v != ' ' && v != '#')
                     text = QString(QChar(v));
             }
             cells[i]->setText(text);
             bool picked = r == fromRow && c == fromCol;
-            cells[i]->setStyleSheet(picked ? "background:#d4af37; color:black;" : "");
+            cells[i]->setStyleSheet(picked ? "background:#e6b422; color:#000000;" : "");
         }
 
         for (int i = 0; i < int(digits.size()); i++) {
@@ -415,26 +533,35 @@ private:
         else if (numEngine)
             text += numEngine->get_current_player().get_symbol() == 1 ? " (odd numbers)"
                                                                       : " (even numbers)";
-        else if (kind != WORD) // NEW: Word has no fixed symbol
+        else if (kind != WORD) // Word has no fixed symbol
             text += QString(" (") + QChar(charEngine->get_current_player().get_symbol()) + ")";
+
+        // SUS: show the score
+        if (kind == SUS_G && charBoard) {
+            if (auto *sb = dynamic_cast<SUSBoard *>(charBoard.get()))
+                text += QString("   |   S: %1  U: %2").arg(sb->get_score_s()).arg(sb->get_score_u());
+        }
         status->setText(text);
     }
 };
 
 const char *STYLE = R"(
-    QWidget { background: #000000; color: #d4af37; font-size: 18px; }
-    QLabel#header { font-size: 32px; font-weight: bold; padding: 12px; }
+    QWidget { color: #000000; font-size: 18px; }
+    QLabel#header { font-size: 32px; font-weight: bold; padding: 12px; color: #000000; }
     QPushButton {
-        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #f7e08a, stop:1 #b8860b);
-        color: #111111; border: 1px solid #f7e08a; border-radius: 12px; padding: 10px; font-weight: bold;
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ffe27a, stop:1 #d4a017);
+        color: #000000; border: 1px solid #b8860b; border-radius: 12px; padding: 10px; font-weight: bold;
     }
-    QPushButton:hover { background: #ffe699; }
-    QPushButton:checked { background: #ffffff; }
-    QPushButton:disabled { background: #333333; color: #666666; border-color: #333333; }
-    QCheckBox::indicator { width: 18px; height: 18px; border: 2px solid #d4af37; border-radius: 4px; }
-    QCheckBox::indicator:checked { background: #d4af37; }
-    QPushButton#cell { background: #111111; color: #d4af37; border: 2px solid #d4af37; font-size: 36px; }
-    QPushButton#cell:hover { background: #2a2410; }
+    QPushButton:hover { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #fff0a8, stop:1 #e6b422); }
+    QPushButton:checked { background: #fff8dc; border: 2px solid #8a6700; }
+    QPushButton:disabled { background: #e8dfc4; color: #a89a70; border-color: #d6c99a; }
+    QCheckBox::indicator { width: 24px; height: 24px; border: 2px solid #b8860b; border-radius: 4px; background: #fffaf0; }
+    QCheckBox::indicator:checked { background: #d4a017; }
+    QPushButton#cell { background: #ffffff; color: #000000; border: 2px solid #c9a227; font-size: 36px; }
+    QPushButton#cell:hover { background: #fff1c1; }
+    QDialog { background: #fffaf0; }
+    QLineEdit { background: #fffdf5; color: #000000; border: 1px solid #c9a227;
+                border-radius: 6px; padding: 4px; }
 )";
 
 #ifndef GUI_TEST

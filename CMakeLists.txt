@@ -19,6 +19,8 @@ add_executable(GameGUI WIN32
         XO_Game.cpp
         Diamond_Game.cpp
         Misere_Game.cpp
+        SUS_Game.cpp
+        FourInRow.cpp
         BoardGame_Framework.h
         WordTic-Tac-Toe.h
         Memory_Game.h
@@ -26,6 +28,8 @@ add_executable(GameGUI WIN32
         XO_Game.h
         Diamond_Game.h
         Misere_Game.h
+        SUS_Game.h
+        FourInRow.h
 )
 target_link_libraries(GameGUI PRIVATE Qt6::Widgets)
 configure_file(dic.txt ${CMAKE_CURRENT_BINARY_DIR}/dic.txt COPYONLY)

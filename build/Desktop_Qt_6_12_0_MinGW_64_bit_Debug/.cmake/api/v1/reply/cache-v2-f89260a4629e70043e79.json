@@ -55,7 +55,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "c:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug"
+			"value" : "c:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug"
 		},
 		{
 			"name" : "CMAKE_CACHE_MAJOR_VERSION",
@@ -104,22 +104,6 @@
 			],
 			"type" : "BOOL",
 			"value" : "ON"
-		},
-		{
-			"name" : "CMAKE_COLOR_MAKEFILE",
-			"properties" : 
-			[
-				{
-					"name" : "ADVANCED",
-					"value" : "1"
-				},
-				{
-					"name" : "HELPSTRING",
-					"value" : ""
-				}
-			],
-			"type" : "UNINITIALIZED",
-			"value" : ""
 		},
 		{
 			"name" : "CMAKE_COMMAND",
@@ -458,6 +442,22 @@
 			"value" : ""
 		},
 		{
+			"name" : "CMAKE_EXPORT_COMPILE_COMMANDS",
+			"properties" : 
+			[
+				{
+					"name" : "ADVANCED",
+					"value" : "1"
+				},
+				{
+					"name" : "HELPSTRING",
+					"value" : "Enable/Disable output of compile commands during generation."
+				}
+			],
+			"type" : "BOOL",
+			"value" : ""
+		},
+		{
 			"name" : "CMAKE_FIND_PACKAGE_REDIRECTS_DIR",
 			"properties" : 
 			[
@@ -467,7 +467,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/pkgRedirects"
+			"value" : "C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/CMakeFiles/pkgRedirects"
 		},
 		{
 			"name" : "CMAKE_GENERATOR",
@@ -479,7 +479,7 @@
 				}
 			],
 			"type" : "STRING",
-			"value" : "MinGW Makefiles"
+			"value" : "Ninja"
 		},
 		{
 			"name" : "CMAKE_GENERATOR_INSTANCE",
@@ -551,7 +551,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI"
+			"value" : "C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI"
 		},
 		{
 			"name" : "CMAKE_INSTALL_BINDIR",
@@ -842,16 +842,12 @@
 			"properties" : 
 			[
 				{
-					"name" : "ADVANCED",
-					"value" : "1"
-				},
-				{
 					"name" : "HELPSTRING",
-					"value" : "Path to a program."
+					"value" : "No help, variable specified on the command line."
 				}
 			],
-			"type" : "FILEPATH",
-			"value" : "C:/Qt/Tools/mingw1310_64/bin/mingw32-make.exe"
+			"type" : "STRING",
+			"value" : "C:/mingw64/bin/ninja.exe"
 		},
 		{
 			"name" : "CMAKE_MODULE_LINKER_FLAGS",
@@ -1051,7 +1047,7 @@
 				}
 			],
 			"type" : "FILEPATH",
-			"value" : "C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper/qtcreator-project.cmake"
+			"value" : "C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper/qtcreator-project.cmake"
 		},
 		{
 			"name" : "CMAKE_PROJECT_NAME",
@@ -1467,7 +1463,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug"
+			"value" : "C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug"
 		},
 		{
 			"name" : "GameFramework_IS_TOP_LEVEL",
@@ -1491,7 +1487,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI"
+			"value" : "C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI"
 		},
 		{
 			"name" : "HAVE_STDATOMIC",
@@ -1515,7 +1511,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "C:/Users/Mariam/OneDrive/Documents/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper"
+			"value" : "C:/Users/Sarah El-Safty/OneDrive - Cairo University - Students/OOP Projects/Game-Framework-GUI/build/Desktop_Qt_6_12_0_MinGW_64_bit_Debug/.qtcreator/cmake-helper"
 		},
 		{
 			"name" : "QT_ADDITIONAL_HOST_PACKAGES_PREFIX_PATH",
