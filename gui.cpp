@@ -27,8 +27,12 @@
 #include "WordTic-Tac-Toe.h"
 #include "XO_Game.h"
 
+// Diamond and Misere games
+#include "Diamond_Game.h"
+#include "Misere_Game.h"
+
 // NEW: added FIVE, WORD, XO, MEMORY at the end (the first four keep their order)
-enum GameKind { NUMERICAL, PYRAMID, FOUR, INFINITE_XO, FIVE, WORD, XO, MEMORY };
+enum GameKind { NUMERICAL, PYRAMID, FOUR, INFINITE_XO, FIVE, WORD, XO, MEMORY, DIAMOND, MISERE };
 const char *TITLES[] = {"Numerical Tic-Tac-Toe",
                         "Pyramid Tic-Tac-Toe",
                         "4x4 Tic-Tac-Toe",
@@ -36,8 +40,10 @@ const char *TITLES[] = {"Numerical Tic-Tac-Toe",
                         "5x5 Tic-Tac-Toe", // NEW
                         "Word Tic-Tac-Toe", // NEW
                         "XO Game",          // NEW
-                        "Memory XO"};       // NEW
-const int GAME_COUNT = 8;                   // NEW
+                        "Memory XO",        // NEW
+                        "Diamond Tic-Tac-Toe",
+                        "Misere Tic-Tac-Toe"};
+const int GAME_COUNT = 10;
 
 // The icons are drawn in code, so no image files are needed
 QIcon makeIcon(int kind)
@@ -75,6 +81,18 @@ QIcon makeIcon(int kind)
         f.setPixelSize(kind == MEMORY ? 40 : 26);
         p.setFont(f);
         p.drawText(pix.rect(), Qt::AlignCenter, label);
+    } else if (kind == DIAMOND) { // diamond shaped grid icon
+        for (int r = 0; r < 5; r++)
+            for (int c = 0; c < 5; c++)
+                if (qAbs(r - 2) + qAbs(c - 2) <= 2)
+                    p.drawRect(12 + 8 * c, 12 + 8 * r, 8, 8);
+    } else if (kind == MISERE) { // crossed out XO: making a line loses
+        QFont f = p.font();
+        f.setBold(true);
+        f.setPixelSize(26);
+        p.setFont(f);
+        p.drawText(pix.rect(), Qt::AlignCenter, "XO");
+        p.drawLine(14, 50, 50, 14);
     } else {
         QFont f = p.font();
         f.setBold(true);
@@ -218,6 +236,12 @@ private:
             } else if (k == XO) {
                 charBoard = std::make_shared<XOBoard>();
                 computer = std::make_shared<XOMinimaxPlayer>("AI", 'O');
+            } else if (k == DIAMOND) {
+                charBoard = std::make_shared<DiamondBoard>();
+                computer = std::make_shared<DiamondMinimaxPlayer>("AI", 'O');
+            } else if (k == MISERE) {
+                charBoard = std::make_shared<MisereBoard>();
+                computer = std::make_shared<MisereMinimaxPlayer>("AI", 'O');
             } else { // MEMORY
                 charBoard = std::make_shared<MemoryBoard>();
                 computer = std::make_shared<bgf::RandomPlayer<char>>("AI", 'O');
@@ -243,10 +267,14 @@ private:
             for (int c = 0; c < cols; c++) {
                 auto cell = new QPushButton;
                 cell->setObjectName("cell");
-                cell->setFixedSize(95, 95);
+                int size = (k == DIAMOND) ? 70 : 95; // 7x7 needs smaller cells
+                cell->setFixedSize(size, size);
                 cells.push_back(cell);
                 grid->addWidget(cell, r, c);
                 if (charBoard && charBoard->get_cell(r, c) == '#')
+                    cell->hide();
+                // Diamond board marks the cells outside the diamond with '.'
+                if (k == DIAMOND && charBoard->get_cell(r, c) == '.')
                     cell->hide();
                 connect(cell, &QPushButton::clicked, this, [this, r, c] { cellClicked(r, c); });
             }
