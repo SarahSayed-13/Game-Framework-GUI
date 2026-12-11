@@ -1,16 +1,14 @@
 #pragma once
-#include"BoardGame_Framework.h"
+#include "BoardGame_Framework.h"
 using namespace bgf;
 using namespace std;
-class NumericalAIPlayer:public Player<int>
+class NumericalAIPlayer : public Player<int>
 {
-    private:
+private:
     int opponent_symbol() const;
-    int minimax(Board<int>& sim_board, int depth, bool is_maximizing) const;
+    int minimax(Board<int> &sim_board, int depth, bool is_maximizing) const;
 
-  public:
-  NumericalAIPlayer (string name , int Symbol);
-    optional<Move<int>>choose_move()override ;
-        
-       
+public:
+    NumericalAIPlayer(string name, int Symbol);
+    optional<Move<int>> choose_move() override;
 };
